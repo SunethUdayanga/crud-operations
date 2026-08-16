@@ -1,57 +1,87 @@
-# Simple CRUD Application
-Simple CRUD Operations using REST API by Suneth Udayanga
+# Cursor Companion (Flutter + LAN)
 
-This is a basic CRUD (Create, Read, Update, Delete) application built with Node.js, Express, and a simple HTML front-end. The app allows you to manage a list of items through a RESTful API.
+Control and monitor **Cursor IDE on your laptop** from a **Flutter phone app** on the same Wi‑Fi / LAN.
 
-Features
-	Create: Add new items to the list.
-	Read: View the list of items.
-	Update: Modify existing items.
-	Delete: Remove items from the list.
+```
+Phone (Flutter)  --WebSocket ws://IP:8765/ws-->  Cursor Extension (bridge)
+                                                      |
+                                                      v
+                                                 Cursor IDE APIs
+```
 
-How to Run
-Follow these steps to run the application locally:
+## What’s included
 
-1. Install Dependencies
+| Folder | Role |
+|--------|------|
+| `extension/` | Cursor / VS Code extension — LAN WebSocket server, PIN auth, IDE status + prompt injection |
+| `mobile/` | Flutter app — connect, live status, send Agent prompts, insert text, quick actions |
+| `shared/protocol.md` | Message protocol reference |
 
-Copy code
+### Phone can
+
+- See workspace, active file, language, git branch, selection preview, unsaved count
+- Send a prompt into a new Cursor Agent chat (clipboard paste workaround)
+- Insert text at the laptop cursor
+- Run a small allow-listed set of commands (save all, new agent chat, toggle terminal)
+
+### Limits (honest)
+
+Cursor has **no official remote Agent API**. Prompt send uses `composer.newAgentChat` + clipboard paste. Auto-submit is best-effort and may need a tap on the laptop depending on Cursor version. Full Agent conversation streaming would need CDP scraping (like commercial tools such as CursorRemote); this project stays on the supported extension API surface.
+
+## Setup — laptop (extension)
+
 ```bash
+cd extension
 npm install
+npm run compile
+npx vsce package --allow-missing-repository
 ```
-2. Run the Server
 
-Copy code
+In Cursor:
+
+1. **Extensions → … → Install from VSIX…** → pick `cursor-lan-companion-0.1.0.vsix`
+2. Reload Cursor
+3. Status bar shows **Companion :8765** (auto-start is on by default)
+4. Command Palette → **Cursor Companion: Show Pairing Info** → note **PIN** and **LAN IP**
+
+Allow inbound TCP **8765** on the laptop firewall if needed.
+
+Settings (Cursor):
+
+- `cursorCompanion.port` (default `8765`)
+- `cursorCompanion.host` (`0.0.0.0` for LAN)
+- `cursorCompanion.autoStart`
+- `cursorCompanion.autoSubmit`
+
+## Setup — phone (Flutter)
+
 ```bash
-node app.js
+cd mobile
+flutter pub get
+flutter run
 ```
-This will start the Node.js server at http://localhost:3000.
 
-3. Open the Frontend
-Open the index.html file in a web browser. You can do this by either double-clicking the file or using a command like:
+On the connect screen enter:
 
-Copy code
+- Laptop LAN IP (e.g. `192.168.1.20`)
+- Port `8765`
+- PIN from Cursor pairing dialog
+
+Phone and laptop must be on the **same LAN**. Android cleartext (`ws://`) is enabled for local use.
+
+## Security
+
+- PIN required before any control messages
+- After first successful pair, a session token is stored on the phone
+- **Regenerate PIN** from the Command Palette if the phone is lost
+- Bind stays on your LAN only; do not port-forward to the public internet
+
+## Develop
+
 ```bash
-open index.html
+# Extension watch compile
+cd extension && npm run watch
+
+# Flutter
+cd mobile && flutter run
 ```
-4. Interact with the App
-View the list of items.
-Add new items using the form.
-Delete items using the "Delete" button in each row.
-Update items using "Edit" button.
-
-**Important Note on CORS**
-If you encounter CORS issues during development, make sure to install the cors middleware:
-
-Copy code
-```bash
-npm install cors
-```
-And then, add the following line to the index.js file:
-
-Copy code
-```javascript
-app.use(cors());
-```
-Restart the server after making these changes.
-
-*#### Suneth Udayanga*

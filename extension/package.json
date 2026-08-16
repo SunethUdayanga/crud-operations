@@ -1,0 +1,78 @@
+{
+  "name": "cursor-lan-companion",
+  "displayName": "Cursor LAN Companion",
+  "description": "LAN bridge so a Flutter phone app can monitor Cursor and send prompts.",
+  "version": "0.1.0",
+  "publisher": "cursor-companion",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cursorCompanion.start",
+        "title": "Cursor Companion: Start LAN Server"
+      },
+      {
+        "command": "cursorCompanion.stop",
+        "title": "Cursor Companion: Stop LAN Server"
+      },
+      {
+        "command": "cursorCompanion.showPairing",
+        "title": "Cursor Companion: Show Pairing Info"
+      },
+      {
+        "command": "cursorCompanion.regeneratePin",
+        "title": "Cursor Companion: Regenerate PIN"
+      }
+    ],
+    "configuration": {
+      "title": "Cursor LAN Companion",
+      "properties": {
+        "cursorCompanion.port": {
+          "type": "number",
+          "default": 8765,
+          "description": "LAN WebSocket/HTTP port"
+        },
+        "cursorCompanion.host": {
+          "type": "string",
+          "default": "0.0.0.0",
+          "description": "Bind address. Use 0.0.0.0 for LAN access."
+        },
+        "cursorCompanion.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the LAN server when Cursor opens"
+        },
+        "cursorCompanion.autoSubmit": {
+          "type": "boolean",
+          "default": false,
+          "description": "After pasting a phone prompt into Agent chat, try to submit it"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --allow-missing-repository"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.10",
+    "@vscode/vsce": "^2.32.0",
+    "typescript": "^5.3.3"
+  }
+}
